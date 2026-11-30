@@ -279,3 +279,6 @@ dialog::backdrop { background: rgba(0,0,0,.45); }
 .rd-dlg-bar { display: flex; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 10px; }
 .rd-dlg-body { overflow: auto; max-height: calc(94vh - 80px); }
 .rd-dlg-body canvas { max-width: 100%; height: auto; display: block; margin: 0 auto; background: #fff; }
+/* Dòng ngày cập nhật */
+.updated { font-size: .78rem; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.hero .updated, .lead + .updated { margin-top: -4px; }

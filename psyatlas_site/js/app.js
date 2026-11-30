@@ -100,13 +100,27 @@
     window.scrollTo(0, 0);
   }
 
+  /* ---------- Ngày cập nhật (data/meta.js) ---------- */
+  function vnDate(d) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d || "");
+    return m ? m[3] + "/" + m[2] + "/" + m[1] : "";
+  }
+  function updatedLine() {
+    var m = P.meta || {}, parts = [];
+    if (m.site) parts.push("Trang: " + vnDate(m.site));
+    if (m.news) parts.push("Tin quốc tế: " + vnDate(m.news));
+    if (m.docs) parts.push("Tài liệu: " + vnDate(m.docs));
+    return parts.length ? "Cập nhật · " + parts.join(" · ") : "";
+  }
+
   /* ---------- Tin & tạp chí quốc tế ---------- */
   function pageNews() {
     document.title = "Tin & tạp chí quốc tế · PsyAtlas";
     var items = (P.news || []).slice().sort(function (a, b) { return a.d < b.d ? 1 : -1; });
     var last = items.length ? items[0].d : "";
     view.innerHTML = '<h1>Tin &amp; tạp chí quốc tế</h1>' +
-      '<p class="lead">Tin, báo cáo và bài nổi bật về tâm lý học từ nguồn quốc tế, cập nhật định kỳ' + (last ? " (mục mới nhất: " + esc(last) + ")" : "") + '.</p>' +
+      '<p class="lead">Tin, báo cáo và bài nổi bật về tâm lý học từ nguồn quốc tế, cập nhật định kỳ' + (last ? " (mục mới nhất: " + esc(vnDate(last)) + ")" : "") + '.</p>' +
+      ((P.meta && P.meta.news) ? '<p class="updated">Cập nhật mục này: ' + esc(vnDate(P.meta.news)) + "</p>" : "") +
       '<div class="verify" role="note"><strong>Cần kiểm chứng.</strong> Mỗi mục chỉ là tóm tắt ngắn dựa trên trang tin hoặc tiêu đề. Hãy mở bài gốc, kiểm tra cỡ mẫu, thiết kế nghiên cứu và tạp chí trước khi dùng. Tin điểm nghiên cứu không phải bằng chứng đã được thẩm định.</div>' +
       '<div class="panel"><h2>Tạp chí và nguồn tham khảo</h2><ul>' + (P.journals || []).map(function (j) { return '<li><a href="' + esc(j.u) + '" target="_blank" rel="noopener">' + esc(j.n) + "</a> <span class=\"muted\">" + esc(j.note) + "</span></li>"; }).join("") + "</ul></div>" +
       '<div class="grid">' + items.map(function (n) {
@@ -120,7 +134,7 @@
     var saved = favs().filter(function (id) { return BY[id]; });
     view.innerHTML =
       '<section class="hero"><h1>Tra cứu nhanh, học chủ động.</h1>' +
-      '<p class="lead">Sổ tay cho sinh viên tâm lý và người làm lâm sàng: thuật ngữ, rối loạn, mối liên hệ giữa não bộ và biểu hiện, cùng thư viện sách cá nhân.</p></section>' +
+      '<p class="lead">Sổ tay cho sinh viên tâm lý và người làm lâm sàng: thuật ngữ, rối loạn, mối liên hệ giữa não bộ và biểu hiện, cùng thư viện sách cá nhân.</p>' + (updatedLine() ? '<p class="updated">' + esc(updatedLine()) + "</p>" : "") + "</section>" +
       '<div class="tiles">' +
       '<a class="tile" href="#/learn"><h3>Chương trình học</h3><p>Lộ trình theo giai đoạn: đọc gì, học mục nào, và bài tự kiểm tra cuối mỗi bài.</p></a>' +
       '<a class="tile" href="#/terms"><h3>Thuật ngữ</h3><p>' + P.terms.length + " mục song ngữ Việt–Anh, có ví dụ và liên kết chéo.</p></a>" +
@@ -545,6 +559,10 @@
   });
 
   document.getElementById("c-terms").textContent = P.terms.length;
+  (function () {
+    var el = document.getElementById("updated");
+    if (el) el.textContent = updatedLine();
+  })();
   document.getElementById("c-dis").textContent = P.disorders.length;
   window.addEventListener("hashchange", render);
   render();
